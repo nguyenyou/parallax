@@ -35,10 +35,10 @@ function render() {
       node(347,123,'Blood') + node(497,123,value,true)
     byId('explanation').textContent = 'one expression goes in. one number comes out. choose tree to look inside.'
   } else {
-    diagram.innerHTML = `<path d="M270 32L148 120M270 32L392 120M${x} 120l-88 94M${x} 120l88 94"/>` +
+    diagram.innerHTML = `<path d="M270 32L166 107M270 32L374 107M${x} 120l-74 79M${x} 120l74 79"/>` +
       node(270,32,values ? value : root,true) +
       node(x,120,values ? inner : op,true) +
-      node(540-x,120,grouped ? c : a,true) +
+      node(540-x,120,grouped ? c : a) +
       node(x-88,214,grouped ? a : b) + node(x+88,214,grouped ? b : c)
     byId('explanation').textContent = values ?
       `replace ${pair} with ${inner}. the root now has everything it needs to compute ${last}.` :

@@ -36,6 +36,29 @@ jobs:
           blood check .
           blood build parallax --cdylib --target wasm32-unknown-unknown -o web/lesson.wasm
           node test.mjs
+      - name: Exercise the lesson in Chrome
+        run: |
+          stage="$RUNNER_TEMP/preview"
+          mkdir -p "$stage/parallax" previews
+          cp -R web/. "$stage/parallax/"
+          cp browser-test.js "$stage/parallax/"
+          sed -i 's/src="lesson.js"/src="browser-test.js"/' "$stage/parallax/index.html"
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory "$stage" &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8765/parallax/ >/dev/null
+          for size in 1440,1250 390,1600; do
+            google-chrome --headless --disable-gpu --no-first-run \
+              --window-size="$size" --virtual-time-budget=6000 --dump-dom \
+              --screenshot="$PWD/previews/$size.png" http://127.0.0.1:8765/parallax/ > "$RUNNER_TEMP/page"
+            grep -q 'data-verified="yes"' "$RUNNER_TEMP/page" || { cat "$RUNNER_TEMP/page"; exit 1; }
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: previews
+          path: previews
+          retention-days: 3
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'
         with:
