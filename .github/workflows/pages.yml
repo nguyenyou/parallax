@@ -42,17 +42,11 @@ jobs:
           mkdir -p "$stage/parallax" previews
           cp -R web/. "$stage/parallax/"
           cp browser-test.js "$stage/parallax/"
-          sed -i 's/src="lesson.js"/src="browser-test.js"/' "$stage/parallax/index.html"
           python3 -m http.server 8765 --bind 127.0.0.1 --directory "$stage" &
           server=$!
           trap 'kill "$server"' EXIT
           curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8765/parallax/ >/dev/null
-          for size in 1440,1250 390,1600; do
-            google-chrome --headless --disable-gpu --no-first-run \
-              --window-size="$size" --virtual-time-budget=6000 --dump-dom \
-              --screenshot="$PWD/previews/$size.png" http://127.0.0.1:8765/parallax/ > "$RUNNER_TEMP/page"
-            grep -q 'data-verified="yes"' "$RUNNER_TEMP/page" || { cat "$RUNNER_TEMP/page"; exit 1; }
-          done
+          timeout 90 node chrome.mjs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
