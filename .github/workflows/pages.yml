@@ -1,0 +1,55 @@
+name: Build and publish
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install verified Blood release and WebAssembly linker
+        run: |
+          version=$(awk -F'"' '/toolchain:/ {print $2}' package.blood)
+          curl --fail --location --retry 3 "https://github.com/anomalyco/blood/releases/download/v$version/blood-$version-linux-x86_64.tar.gz" -o "$RUNNER_TEMP/blood.tar.gz"
+          cd "$RUNNER_TEMP"
+          echo 'f2189452575967f00d754e8a9c67dc6a915f9d8e8110b65514dcf52547e20b7b  blood.tar.gz' | sha256sum -c -
+          mkdir compiler
+          tar xzf blood.tar.gz -C compiler
+          echo "$RUNNER_TEMP/compiler" >> "$GITHUB_PATH"
+          if ! command -v wasm-ld; then
+            sudo apt-get update -qq
+            sudo apt-get install -y lld
+          fi
+      - name: Compile lesson
+        run: |
+          blood --version
+          blood load --stage-only .
+          blood check .
+          blood build parallax --cdylib --target wasm32-unknown-unknown -o web/lesson.wasm
+          node test.mjs
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: web
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deploy

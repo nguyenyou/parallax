@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0a0a">
+<title>Parallax · Inside Blood</title>
+<meta name="description" content="Zoom from a line of Blood into its expression tree. Change the numbers, move the parentheses and run both versions in WebAssembly.">
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="lesson.js"></script>
+<body>
+<svg class="filters" width="0" height="0" aria-hidden="true">
+  <filter id="ink" x="-12%" y="-25%" width="124%" height="150%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".055 .085" numOctaves="2" seed="7" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="3.4" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="dust"><feTurbulence type="fractalNoise" baseFrequency=".82" numOctaves="3" stitchTiles="stitch"/></filter>
+</svg>
+<svg class="grain" aria-hidden="true"><rect width="100%" height="100%" filter="url(#dust)"/></svg>
+<main>
+<header>
+  <h1><img src="mark.svg" alt="">PARALLAX</h1>
+  <p>how does a <a class="stamp" href="#compiler">compiler</a> read a line of code?<br>
+  <a class="stamp" href="#tree">zoom in</a> to see the pieces. <a class="stamp" href="#whole">zoom out</a> to see the whole.<br>
+  first stop, <a class="stamp" href="https://blood-lang.org/">blood</a>.</p>
+</header>
+<section id="compiler">
+  <aside>
+    <h2>01 / one line of blood</h2>
+    <p>two plus three times four. did you get 14 or 20?</p>
+    <p>change a digit. add parentheses. watch which numbers meet first.</p>
+    <a href="https://github.com/nguyenyou/parallax/blob/main/src/lesson.blood">blood source ↗</a>
+  </aside>
+  <article>
+    <nav aria-label="Expression grouping">
+      <button id="normal" aria-pressed="true">a + b * c</button>
+      <button id="group" aria-pressed="false">(a + b) * c</button>
+      <button id="reset">reset ↺</button>
+    </nav>
+    <div class="formula">
+      <span id="digits"><span id="left"></span><button>2</button> + <button>3</button><span id="right"></span> × <button>4</button></span>
+      = <output id="result">…</output>
+    </div>
+    <p id="status" role="status">loading the Blood module…</p>
+    <noscript>Enable JavaScript to run the WebAssembly examples.</noscript>
+  </article>
+</section>
+<section id="tree">
+  <aside>
+    <h2>02 / inside the expression</h2>
+    <p>read from the leaves toward the root. each fork joins two values into one.</p>
+    <p>the parser groups multiplication more tightly than addition. parentheses can override that rule.</p>
+  </aside>
+  <article>
+    <nav aria-label="Level of detail">
+      <button id="whole" aria-pressed="false">whole</button>
+      <button id="branches" aria-pressed="true">tree</button>
+      <button id="values" aria-pressed="false">values</button>
+    </nav>
+    <svg id="diagram" viewBox="0 0 540 246" role="img" aria-label="Expression tree"></svg>
+    <p id="explanation" aria-live="polite"></p>
+  </article>
+</section>
+<section>
+  <aside><h2>03 / back to the compiler</h2></aside>
+  <article>try setting the first digit to zero. both trees give the same answer. does that mean they have the same shape?
+    <details><summary>see why</summary>adding zero leaves a number unchanged. both answers reduce to b × c, even though one tree has addition at its root and the other has multiplication.</details>
+  </article>
+</section>
+<footer><a href="https://github.com/nguyenyou/parallax">parallax ↗</a> · built with blood 0.0.22 + webassembly<br>
+independent study · design adapted from <a href="https://blood-lang.org/">blood-lang.org ↗</a></footer>
+</main>
+</body>
+</html>
